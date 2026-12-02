@@ -1,4 +1,4 @@
-# Codigo 16A: cinco projetos, premissas HIPOTETICAS.
+# Codigo 16A: quatro projetos, premissas HIPOTETICAS.
 # Execute na raiz da pasta do projeto descompactado.
 from pathlib import Path
 if not Path('plataforma_financeira').is_dir():

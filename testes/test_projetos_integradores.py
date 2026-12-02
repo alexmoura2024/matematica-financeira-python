@@ -159,3 +159,12 @@ def test_dataset_rejeita_mes_invalido(tmp_path):
 def test_dataset_rejeita_percentual_invalido(tmp_path):
     p=tmp_path/'x.csv';p.write_text('mes,ipca_mensal_pct,di_anual_hipotetica_pct\n2025-01,-100,10\n')
     with pytest.raises(ValueError): pi.ler_csv_macro_hipotetico(p)
+
+
+# R42: entrada malformada não pode ser interpretada como dado válido.
+@pytest.mark.parametrize('linha', [',.5,10', '2025-01,.5,10,99', '2025-01,.5', '2025-01,,10'])
+def test_r42_csv_invalido(tmp_path, linha):
+    p=tmp_path/'x.csv'
+    p.write_text('mes,ipca_mensal_pct,di_anual_hipotetica_pct\n'+linha+'\n')
+    with pytest.raises(ValueError):
+        pi.ler_csv_macro_hipotetico(p)

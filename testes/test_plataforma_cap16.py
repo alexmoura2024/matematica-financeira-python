@@ -144,3 +144,15 @@ def test_cli_csv_ausente(tmp_path):
 def test_empresa_sem_fluxo():
     with pytest.raises(ValueError,match='não pode ser vazio'):
         auditar_empresa(fluxos_mil_reais=[])
+
+
+def test_r42_exporta_periodo_real_e_natureza(tmp_path):
+    import csv
+    p=tmp_path/'entrada.csv'
+    p.write_text('mes,ipca_mensal_pct,di_anual_hipotetica_pct\n2025-01,.5,10\n2025-02,.6,11\n')
+    d=relatorio_integrado(p)
+    q=exportar_resumo_csv(d,tmp_path/'resumo.csv')
+    with q.open(encoding='utf-8-sig') as fp:
+        linha=list(csv.DictReader(fp,delimiter=';'))[-1]
+    assert linha['unidade']=='fração em 2 mês(es)'
+    assert linha['natureza']=='SINTETICA'

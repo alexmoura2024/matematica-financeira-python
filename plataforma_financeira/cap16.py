@@ -166,7 +166,7 @@ def auditar_csv_sintetico(arquivo: str | Path) -> dict:
     return {'origem':meta.origem,'serie':'macro_hipotetico','hash_sha256':meta.arquivo_sha256,
         'periodo_inicio':datas[0],'periodo_fim':datas[-1],
         'qtd_meses':len(tabela),'unidade_ipca':'% por mês',
-        'unidade_di':'% efetiva anual observada mensalmente — NÃO acumulável diretamente',
+        'unidade_di':'% efetiva anual hipotética por mês — NÃO acumulável diretamente',
         **indicadores,'alerta':'NÃO são observações oficiais de mercado'}
 
 
@@ -200,9 +200,9 @@ def exportar_resumo_csv(dossie: Mapping, arquivo: str | Path) -> Path:
         ('investimento','vpl',p['investimento']['vpl'],'R$'),
         ('renda_fixa','inflacao_acumulada',p['renda_fixa']['inflacao_periodo'],'fração em 4 meses'),
         ('empresa','valor_por_acao',p['empresa']['valor_por_acao_reais'],'R$/ação'),
-        ('dados','ipca_sintetico_acumulado',p['dados']['ipca_acumulado'],'fração em 12 meses')]
+        ('dados','ipca_sintetico_acumulado',p['dados']['ipca_acumulado'],f"fração em {p['dados']['qtd_meses']} mês(es)")]
     arq=Path(arquivo);arq.parent.mkdir(parents=True,exist_ok=True)
     with arq.open('w',newline='',encoding='utf-8-sig') as f:
         wr=csv.writer(f,delimiter=';');wr.writerow(['projeto','indicador','valor','unidade','natureza'])
-        wr.writerows((*li,'HIPOTETICO') for li in linhas)
+        wr.writerows((*li,'SINTETICA' if li[0]=='dados' else 'HIPOTETICO') for li in linhas)
     return arq

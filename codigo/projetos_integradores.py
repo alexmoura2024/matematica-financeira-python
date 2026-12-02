@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from hashlib import sha256
+from io import BytesIO
 from math import isfinite, prod
 from pathlib import Path
 import re
@@ -127,13 +128,21 @@ def ler_csv_macro_hipotetico(caminho: str | Path) -> tuple[pd.DataFrame, Metadad
     """Lê CSV sintético com formato fixo e cria trilha de auditoria local."""
     p = Path(caminho)
     raw = p.read_bytes()
-    df = pd.read_csv(p, dtype={'mes': str})
+    import csv
+    from io import StringIO
+    try:
+        rows = list(csv.reader(StringIO(raw.decode('utf-8-sig')), strict=True))
+    except (UnicodeError, csv.Error) as exc:
+        raise ValueError("CSV inválido") from exc
+    if not rows or any(len(row) != 3 for row in rows):
+        raise ValueError("CSV deve conter exatamente três campos por linha")
+    df = pd.read_csv(BytesIO(raw), dtype={'mes': str}, index_col=False)
     colunas = ['mes','ipca_mensal_pct','di_anual_hipotetica_pct']
     if list(df.columns) != colunas or df.empty:
         raise ValueError("CSV deve conter mes, ipca_mensal_pct, di_anual_hipotetica_pct")
     # R19-DATA-004: o parser de datas é permissivo e aceita '2025-1'.
     # A validação de formato precede a conversão para datetime.
-    if not df['mes'].map(lambda x: bool(re.fullmatch(r'[0-9]{4}-(0[1-9]|1[0-2])', x))).all():
+    if not df['mes'].map(lambda x: isinstance(x, str) and bool(re.fullmatch(r'[0-9]{4}-(0[1-9]|1[0-2])', x))).all():
         raise ValueError("Mês deve usar AAAA-MM")
     try:
         dt = pd.to_datetime(df['mes'] + '-01', format='%Y-%m-%d', errors='raise')
