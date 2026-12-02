@@ -86,11 +86,11 @@ def auditar_cauda_historica(perdas, confianca=.95, unidade='R$', horizonte='1 di
     v=motor.var_historico(x,a); es=motor.es_historico(x,a)
     ordenadas=sorted(x,reverse=True); massa=len(x)*(1-a)
     pesos=[max(0.,min(1.,massa-i)) for i in range(len(x))]
-    total=sum(q*w for q,w in zip(ordenadas,pesos))
+    media=sum(q*(w/massa) for q,w in zip(ordenadas,pesos))
     return {'metodo':'HISTORICO_EMPIRICO_QUANTIL_INVERSO', 'confianca':a,
         'var':v,'es':es,'observacoes':len(x),'massa_cauda':massa,
         'perdas_decrescentes':ordenadas,'pesos_cauda':pesos,
-        'residuo_es':es-total/massa, 'unidade':str(unidade),
+        'residuo_es':es-media, 'unidade':str(unidade),
         'horizonte':str(horizonte),'aviso':'ES pondera massa parcial; VaR não é perda máxima'}
 
 

@@ -75,7 +75,10 @@ def var_historico(perdas, alpha=0.95):
     """VaR empírico: quantil inverso (primeira massa acumulada >= alpha)."""
     _alpha(alpha)
     a = np.sort(_vector(perdas))
-    return float(a[int(np.ceil(alpha * a.size)) - 1])
+    # Compare cumulative probabilities directly: ceil(alpha*n) can round up
+    # at a grid point (e.g. 0.14*50 = 7.000000000000001).
+    grade = np.arange(1, a.size + 1, dtype=float) / a.size
+    return float(a[np.searchsorted(grade, alpha, side="left")])
 
 
 def es_historico(perdas, alpha=0.95):
@@ -85,12 +88,9 @@ def es_historico(perdas, alpha=0.95):
     _alpha(alpha)
     a = np.sort(_vector(perdas))[::-1]
     tail_mass = a.size * (1 - alpha)
-    n_full = int(np.floor(tail_mass + 1e-12))
-    fraction = tail_mass - n_full
-    total = float(a[:n_full].sum())
-    if fraction > 1e-12:
-        total += fraction * float(a[n_full])
-    return total / tail_mass
+    # Normalize before multiplying losses; do not discard tiny tail masses.
+    pesos = np.clip(tail_mass - np.arange(a.size), 0., 1.) / tail_mass
+    return float(np.dot(a, pesos))
 
 
 def var_normal(mu_retorno, sigma_retorno, alpha=0.95, patrimonio=1.0):

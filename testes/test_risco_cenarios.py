@@ -146,3 +146,20 @@ def test_scenario_mean_not_a_guarantee():
     mean,std=r.cenarios_discretos([100,-100],[.9,.1])
     assert mean==pytest.approx(80)
     assert std==pytest.approx(60)
+
+
+# R40: limites do quantil inverso e cauda empírica fracionária.
+def test_var_ponto_grade_arredondado():
+    x = list(range(1, 51))
+    assert r.var_historico(x, .14) == 7
+    assert r.var_historico(x, np.nextafter(.14, 1.)) == 8
+
+
+@pytest.mark.parametrize('perdas', [[1., 2., 3.], [-3., -2., -1.], [7., 7., 7.]])
+def test_es_cauda_minima(perdas):
+    alpha = np.nextafter(1., 0.)
+    assert r.es_historico(perdas, alpha) == pytest.approx(max(perdas))
+
+
+def test_es_cauda_empate_fracionario():
+    assert r.es_historico([1., 4., 4., 10.], .625) == pytest.approx(8.)

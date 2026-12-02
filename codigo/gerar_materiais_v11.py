@@ -44,7 +44,7 @@ f.tight_layout();f.savefig(fig/'risco_vpl_cenarios.pdf');plt.close(f)
 def notebook(title,desc,cells):
     b=nbformat.v4.new_notebook()
     b['metadata']={'kernelspec':{'display_name':'Python 3','language':'python','name':'python3'},'language_info':{'name':'python'},'colab':{'provenance':[]}}
-    b['cells']=[nbformat.v4.new_markdown_cell('# '+title+'\n\n'+desc)]
+    b['cells']=[nbformat.v4.new_markdown_cell('# '+title+'\n\n'+desc+'\n\nFonte única dos códigos: [repositório oficial](https://github.com/alexmoura2024/matematica-financeira-python).')]
     for kind,content in cells:
         if kind=='md':b['cells'].append(nbformat.v4.new_markdown_cell(content))
         else:b['cells'].append(nbformat.v4.new_code_cell(content))
@@ -100,26 +100,30 @@ for a in (.95,.99):
 assert abs(normal_var_es(.95)[0]-16198.5362695)<.01'''),
 ('md','## 2. Cauda histórica e quantis discretos\nO ES empírico pondera uma observação parcial quando a massa da cauda não é inteira.'),
 ('code','''def var_empirico(perdas,alpha):
-    x=np.sort(np.asarray(perdas,dtype=float));return x[math.ceil(len(x)*alpha)-1]
+    x=np.sort(np.asarray(perdas,dtype=float))
+    return x[np.searchsorted(np.arange(1,len(x)+1,dtype=float)/len(x),alpha,side="left")]
 def es_empirico(perdas,alpha):
     x=np.sort(np.asarray(perdas,dtype=float))[::-1]
-    m=len(x)*(1-alpha);k=int(math.floor(m+1e-12));frac=m-k
-    return (x[:k].sum()+(frac*x[k] if frac>1e-12 else 0))/m
+    m=len(x)*(1-alpha)
+    pesos=np.clip(m-np.arange(len(x)),0,1)/m
+    return float(np.dot(x,pesos))
 perdas=np.arange(1,21,dtype=float)*1000
 print('VaR 90%',var_empirico(perdas,.9),'ES 90%',es_empirico(perdas,.9))
 assert var_empirico(perdas,.9)==18000
 assert np.isclose(es_empirico(perdas,.9),19500)
 perdas2=np.arange(1,11)
-assert np.isclose(es_empirico(perdas2,.85), (10+.5*9)/1.5)'''),
+assert np.isclose(es_empirico(perdas2,.85), (10+.5*9)/1.5)
+assert var_empirico(range(1,51),.14)==7
+assert es_empirico([1,2,3],np.nextafter(1.,0.))==3'''),
 ('md','## 3. Comparação visual normal: perda diária em milhares de reais'),
 ('code','''z=np.linspace(-45000,75000,700);mu_l=-V0*mu;sig_l=V0*sigma
 pdf=np.exp(-.5*((z-mu_l)/sig_l)**2)/(sig_l*math.sqrt(2*math.pi))
 var95,es95=normal_var_es(.95)
-plt.figure(figsize=(7,4));plt.plot(z/1000,pdf)
-plt.fill_between(z[z>=var95]/1000,pdf[z>=var95],alpha=.22)
+plt.figure(figsize=(7,4));plt.plot(z/1000,1000*pdf)
+plt.fill_between(z[z>=var95]/1000,1000*pdf[z>=var95],alpha=.22)
 plt.axvline(var95/1000,ls='--',label=f'VaR 95%: {var95/1000:.1f} mil')
 plt.axvline(es95/1000,ls=':',label=f'ES 95%: {es95/1000:.1f} mil')
-plt.xlabel('Perda diária (R$ mil)');plt.ylabel('Densidade');plt.title('Cauda hipotética normal');plt.legend();plt.show()'''),
+plt.xlabel('Perda diária (R$ mil)');plt.ylabel('Densidade por R$ mil');plt.title('Cauda hipotética normal');plt.legend();plt.show()'''),
 ('md','## 4. Verificação simplificada de exceções\nPrevisões devem ser feitas antes de observar a perda. Quatro registros não validam um modelo.'),
 ('code','''observado=np.array([3.,5.,7.,2.]);previsto=np.array([4.,4.,7.,1.])
 exc=observado>previsto
@@ -135,7 +139,7 @@ media=probabilidades@cenarios
 std=np.sqrt(probabilidades@((cenarios-media)**2))
 print('VPL médio probabilístico:',media,'| desvio populacional:',std,'| P(VPL<0):',probabilidades[cenarios<0].sum())
 assert np.isclose(media,14) and np.isclose(std,28)'''),
-('md','**Atividade:** compare os dois níveis de confiança do VaR e ES, descreva um risco não capturado pela hipótese normal e explique por que uma média de VPL positiva não basta para aprovar o investimento.')
+('md','**Autoavaliação:** compare os dois níveis de confiança do VaR e ES, descreva um risco não capturado pela hipótese normal e explique por que uma média de VPL positiva não basta para aprovar o investimento.')
 ]);
 for n,b in [(22,lab22),(23,lab23)]:
     path=labs/('lab22_retornos_carteiras.ipynb' if n==22 else 'lab23_var_es_cenarios.ipynb')
