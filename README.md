@@ -1,6 +1,6 @@
 # Matemática Financeira Aplicada com Python
 
-Material complementar do livro — revisão V2.3-R24 (auditoria computacional parcial).
+Material complementar do livro — revisão editorial R43 — auditoria transversal.
 
 ## Como utilizar
 
@@ -38,7 +38,7 @@ Os links abaixo permitem consultar os códigos e abrir os notebooks no Google Co
 
 ## Outros recursos
 
-- [Notebooks complementares](laboratorios/)
+- [Notebooks complementares](laboratorios/) — use os arquivos sem sufixo `EXECUTADO`; as 13 cópias com esse sufixo são registros históricos, não versões vigentes.
 - [Biblioteca de funções](codigo/)
 - [Plataforma financeira](plataforma_financeira/)
 - [Dados de exemplo](dados/)
@@ -57,7 +57,7 @@ Os exemplos têm finalidade educacional e não constituem recomendações financ
 
 ## Estado da revisão
 
-O PATCH001 de 25/11/2026 foi integrado em 02/12/2026: validação de URL SGS, carimbo UTC, natureza declarada e formato AAAA-MM. A suíte local com o pacote correspondente passou em 1.239 testes. Os 56 notebooks foram executados localmente célula a célula via IPython, em processos separados e com rede bloqueada; os 39 scripts impressos também foram executados localmente. A homologação científica, a execução em sessão real do Colab e a autenticação dos dados externos permanecem pendentes. Caches sem natureza declarada são aceitos por compatibilidade, não como prova de autenticidade.
+A revisão sequencial dos 16 capítulos foi concluída na R42. Na R43, a suíte local do projeto LaTeX passou em 1.256 testes, dos quais dois verificam exclusivamente o manuscrito; esses dois não integram este repositório. Os 39 scripts impressos foram confrontados com os blobs publicados. Há 43 notebooks vigentes e 13 cópias históricas com sufixo `EXECUTADO`. A execução real no Colab, os ramos online de aquisição de dados e a homologação editorial comercial ainda não foram certificados. Caches sem natureza declarada são aceitos por compatibilidade, não como prova de autenticidade.
 
 ## Direitos autorais
 
