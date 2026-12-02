@@ -144,3 +144,18 @@ def test_antitetica_valor_teorico():
 
 def test_antitetica_parametros():
     with pytest.raises(ValueError):mc.media_antitetica_log_normal(0)
+
+
+# R41: mesma convenção empírica do capítulo 14 e confiança extrema.
+def test_r41_quantile_grade():
+    assert mc.risco_simulado(range(1,51),.14)['var']==7
+    assert mc.risco_simulado(range(1,11),.8)['var']==8
+
+@pytest.mark.parametrize('perdas', [[1.,2.,3.],[-3.,-2.,-1.],[7.,7.,7.]])
+def test_r41_es_cauda_minima(perdas):
+    assert mc.risco_simulado(perdas,np.nextafter(1.,0.))['es']==pytest.approx(max(perdas))
+
+def test_r41_confianca_extrema():
+    c=np.nextafter(1.,0.)
+    assert np.all(np.isfinite(mc.resumo_mc([1,2],c)['ic']))
+    assert np.all(np.isfinite(mc.resumo_probabilidade([True,False],c)['ic_wilson']))

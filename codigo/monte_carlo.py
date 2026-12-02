@@ -28,7 +28,7 @@ def resumo_mc(amostras, confianca=0.95):
     media = float(np.mean(x))
     sd = float(np.std(x, ddof=1))
     ep = sd / math.sqrt(x.size)
-    z = NormalDist().inv_cdf((1 + confianca) / 2)
+    z = -NormalDist().inv_cdf((1 - confianca) / 2)
     return dict(n=int(x.size), media=media, desvio=sd,
                 erro_padrao=ep, ic=(media-z*ep, media+z*ep))
 
@@ -40,7 +40,7 @@ def resumo_probabilidade(eventos, confianca=0.95):
         raise ValueError('Esperado vetor booleano com n>=1.')
     if not 0 < confianca < 1:
         raise ValueError('Confiança inválida.')
-    n=e.size; p=float(e.mean()); z=NormalDist().inv_cdf((1+confianca)/2)
+    n=e.size; p=float(e.mean()); z=-NormalDist().inv_cdf((1-confianca)/2)
     den=1+z*z/n
     centro=(p+z*z/(2*n))/den
     raio=z*math.sqrt(p*(1-p)/n+z*z/(4*n*n))/den
@@ -132,20 +132,14 @@ def precos_gbm(s0, retorno_continuo, vol_anual, anos, passos, trajetorias, semen
 
 
 def risco_simulado(perdas, alfa=0.95):
-    """VaR=quantil empírico ('higher'), ES=média integrada da cauda.
+    """VaR=quantil inverso da distribuição empírica, ES=média integrada da cauda.
     ES inclui massa fracionária no quantil. Requer amostra de perdas (não retornos).
     """
     x=np.asarray(perdas,dtype=float)
     if x.ndim!=1 or x.size<2 or not np.all(np.isfinite(x)) or not 0<alfa<1:
         raise ValueError('Perdas finitas e alfa em (0,1).')
-    xs=np.sort(x)
-    n=len(xs); k=int(math.ceil(n*alfa))
-    var=float(xs[k-1]); cauda=n*(1-alfa)
-    completos=int(math.floor(cauda)); fracao=cauda-completos
-    soma=float(xs[-completos:].sum()) if completos>0 else 0.0
-    if fracao>1e-12:
-        soma+=fracao*float(xs[-completos-1])
-    return dict(var=var,es=soma/cauda)
+    from codigo.risco_cenarios import var_historico, es_historico
+    return dict(var=var_historico(x, alfa), es=es_historico(x, alfa))
 
 
 def media_antitetica_log_normal(n_pares, desvio=.3, semente=2026):

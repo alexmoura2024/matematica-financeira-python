@@ -53,6 +53,7 @@ def M(text):return {'cell_type':'markdown','metadata':{},'source':text.splitline
 def C(code):return {'cell_type':'code','metadata':{},'execution_count':None,'outputs':[],'source':code.splitlines(keepends=True)}
 def notebook(name,cells):
     p=LAB/name
+    cells[0]['source'] += '\n\nFonte única dos códigos: [repositório oficial](https://github.com/alexmoura2024/matematica-financeira-python).'.splitlines(keepends=True)
     obj={'cells':cells,'metadata':{'kernelspec':{'display_name':'Python 3','language':'python','name':'python3'},'language_info':{'name':'python'}},'nbformat':4,'nbformat_minor':5}
     p.write_text(json.dumps(obj,ensure_ascii=False,indent=1),encoding='utf8')
     print('notebook',p.name,len(cells))
@@ -169,7 +170,7 @@ assert abs(p0-.1870631866)<1e-7
 '''),
 M('''## 2. Simulação de 500, 5.000 e 50.000 cenários
 
-A matriz das simulações tem forma (cenários, anos, receita/custo). A função abaixo produz cenários novos por tamanho de amostra e semente.
+A matriz das simulações tem forma (cenários, anos, receita/custo). A função abaixo reinicializa o gerador com a mesma semente para cada tamanho; as amostras não são independentes entre tamanhos.
 '''),
 C('''def simular(N, seed=2026, rho=.25):
     C=np.array([[sd_R**2,rho*sd_R*sd_C],[rho*sd_R*sd_C,sd_C**2]])
@@ -219,9 +220,16 @@ M('''## 5. Quantis, perdas e a pergunta econômica
 Para projetos, a chance de VPL negativo não equivale ao VaR de uma carteira negociada. Se for útil definir perda monetária L = −VPL, explique também que L negativa significa criação de valor.
 '''),
 C('''perdas=-v
-var95=np.quantile(perdas,.95,method='higher')
-orden=np.sort(perdas)[::-1]
-es95=orden[:int(round(.05*len(orden)))].mean()
+def risco_empirico(perdas, alfa):
+    x=np.sort(np.asarray(perdas,dtype=float))
+    grade=np.arange(1,len(x)+1,dtype=float)/len(x)
+    var=x[np.searchsorted(grade,alfa,side='left')]
+    massa=len(x)*(1-alfa)
+    pesos=np.clip(massa-np.arange(len(x)),0.,1.)/massa
+    return float(var),float(np.dot(x[::-1],pesos))
+assert np.allclose(risco_empirico(range(1,11),.8),(8.,9.5))
+assert risco_empirico([1,2,3],np.nextafter(1.,0.))[1]==3.
+var95,es95=risco_empirico(perdas,.95)
 print(f'VaR95 para L=-VPL: R$ {var95:,.2f}; ES95: R$ {es95:,.2f}')
 print(f'P(VPL<0)={(v<0).mean():.2%}; VPL mediano=R$ {np.median(v):,.2f}')
 '''),
