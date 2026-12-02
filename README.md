@@ -4,7 +4,14 @@ Material complementar do livro — revisão V2.3-R24 (auditoria computacional pa
 
 ## Como utilizar
 
-Consulte os scripts Python diretamente no GitHub, baixe o repositório em ZIP pelo menu Code ou abra os notebooks no Google Colab. Execute as células na ordem indicada. Notebooks que importam arquivos locais podem exigir a clonagem do repositório e a instalação das dependências.
+Consulte os scripts Python diretamente no GitHub, baixe o repositório em ZIP pelo menu Code ou abra os notebooks no Google Colab. Execute as células na ordem indicada. Notebooks que importam arquivos locais exigem que o pacote esteja disponível na pasta de trabalho. No Colab, antes das demais células, execute uma célula com os comandos abaixo (em uma sessão nova):
+
+```python
+!git clone https://github.com/alexmoura2024/matematica-financeira-python.git
+%cd matematica-financeira-python
+```
+
+Se já tiver baixado o ZIP pelo GitHub, extraia-o e entre na pasta interna que contém `codigo/` e `plataforma_financeira/`. Não obtenha pacotes de outras fontes. Instale dependências somente quando necessário. Esses comandos de preparação dependem de acesso à internet; a execução local pode ser feita sem Colab.
 
 Os links abaixo permitem consultar os códigos e abrir os notebooks no Google Colab.
 
@@ -50,7 +57,7 @@ Os exemplos têm finalidade educacional e não constituem recomendações financ
 
 ## Estado da revisão
 
-O PATCH001 de 25/11/2026 foi integrado em 02/12/2026: validação de URL SGS, carimbo UTC, natureza declarada e formato AAAA-MM. A suíte local com o pacote correspondente passou em 1.239 testes. A homologação científica, a execução no Colab e a autenticação dos dados externos permanecem pendentes. Caches sem natureza declarada são aceitos por compatibilidade, não como prova de autenticidade.
+O PATCH001 de 25/11/2026 foi integrado em 02/12/2026: validação de URL SGS, carimbo UTC, natureza declarada e formato AAAA-MM. A suíte local com o pacote correspondente passou em 1.239 testes. Os 56 notebooks foram executados localmente célula a célula via IPython, em processos separados e com rede bloqueada; os 39 scripts impressos também foram executados localmente. A homologação científica, a execução em sessão real do Colab e a autenticação dos dados externos permanecem pendentes. Caches sem natureza declarada são aceitos por compatibilidade, não como prova de autenticidade.
 
 ## Direitos autorais
 
