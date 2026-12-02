@@ -1,6 +1,6 @@
 # Matemática Financeira Aplicada com Python
 
-Material complementar do livro — revisão editorial V2.3-R20 (base computacional R19).
+Material complementar do livro — revisão V2.3-R24 (auditoria computacional parcial).
 
 ## Como utilizar
 
@@ -43,14 +43,14 @@ Na raiz do repositório:
 
 ```bash
 python -m pip install -r requirements.txt
-python -m pytest testes
+PYTHONPATH=.:codigo python -m pytest testes
 ```
 
 Os exemplos têm finalidade educacional e não constituem recomendações financeiras.
 
 ## Estado da revisão
 
-A R20 contém 39 exemplos impressos. O PATCH001 de 25/11 ainda não foi integrado. Os notebooks herdados não foram todos reexecutados nesta etapa. O teste exclusivamente tipográfico do manuscrito foi excluído deste pacote.
+O PATCH001 de 25/11/2026 foi integrado em 02/12/2026: validação de URL SGS, carimbo UTC, natureza declarada e formato AAAA-MM. A suíte local com o pacote correspondente passou em 1.239 testes. A homologação científica, a execução no Colab e a autenticação dos dados externos permanecem pendentes. Caches sem natureza declarada são aceitos por compatibilidade, não como prova de autenticidade.
 
 ## Direitos autorais
 

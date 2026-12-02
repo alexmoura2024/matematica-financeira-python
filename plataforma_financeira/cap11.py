@@ -237,12 +237,28 @@ def importar_cache_sgs_auditado(nome:str,inicio:str,fim:str,cache_dir:str|Path):
         raise FileNotFoundError('Cache SGS e metadados de coleta são obrigatórios')
     meta=json.loads(meta_path.read_text(encoding='utf-8'))
     expected=SERIES[nome]
+    # R19-DATA-001: o host correto não basta; o identificador SGS deve coincidir.
+    expected_url=f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{expected['codigo']}/dados"
+    # R19-DATA-002: exigir carimbo ISO 8601 timezone-aware UTC (não texto arbitrário).
+    coletado=meta.get('coletado_em_utc')
+    try:
+        instante=datetime.fromisoformat(coletado) if isinstance(coletado,str) else None
+    except ValueError:
+        instante=None
+    coleta_utc_valida=(instante is not None and instante.tzinfo is not None
+        and instante.utcoffset() is not None
+        and instante.utcoffset().total_seconds()==0)
+    # R19-DATA-003: não aceitar previsão ou dado sintético como série observada.
+    # Preservar compatibilidade de caches históricos sem campo natureza: ausência
+    # NÃO constitui prova de autenticidade, somente classificação não declarada.
+    natureza=meta.get('natureza')
+    natureza_valida=(natureza is None or natureza in ('OBSERVADO','PUBLICO_OBSERVADO'))
     if (meta.get('fonte')!='Banco Central do Brasil, SGS' or
         meta.get('codigo')!=expected['codigo'] or
         meta.get('unidade')!=expected['unidade'] or
         meta.get('inicio')!=inicio or meta.get('fim')!=fim or
-        not meta.get('coletado_em_utc') or
-        not meta.get('url_base','').startswith('https://api.bcb.gov.br/')):
+        not coleta_utc_valida or meta.get('url_base')!=expected_url or
+        not natureza_valida):
         raise ValueError('Metadados SGS inválidos, ausentes ou incompatíveis')
     dados=consultar(nome,inicio,fim,modo_online=False,cache_dir=p)
     if dados.empty:raise ValueError('Cache SGS vazio')

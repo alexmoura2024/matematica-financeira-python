@@ -10,6 +10,7 @@ from datetime import datetime
 from hashlib import sha256
 from math import isfinite, prod
 from pathlib import Path
+import re
 from typing import Sequence
 
 import pandas as pd
@@ -130,6 +131,10 @@ def ler_csv_macro_hipotetico(caminho: str | Path) -> tuple[pd.DataFrame, Metadad
     colunas = ['mes','ipca_mensal_pct','di_anual_hipotetica_pct']
     if list(df.columns) != colunas or df.empty:
         raise ValueError("CSV deve conter mes, ipca_mensal_pct, di_anual_hipotetica_pct")
+    # R19-DATA-004: o parser de datas é permissivo e aceita '2025-1'.
+    # A validação de formato precede a conversão para datetime.
+    if not df['mes'].map(lambda x: bool(re.fullmatch(r'[0-9]{4}-(0[1-9]|1[0-2])', x))).all():
+        raise ValueError("Mês deve usar AAAA-MM")
     try:
         dt = pd.to_datetime(df['mes'] + '-01', format='%Y-%m-%d', errors='raise')
     except (ValueError, TypeError) as exc:
